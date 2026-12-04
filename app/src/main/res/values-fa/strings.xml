@@ -10,4 +10,12 @@
     <string name="start_stopwatch">شروع کردن کرنومتر</string>
     <string name="show_seconds">نشان دادن ثانیه</string>
     <string name="increase_volume_gradually">به تدریج افزودن صدا</string>
+    <string name="timer_stopped">زمان سنج متوقف شده است.</string>
+    <string name="max_reminder_duration">حداکثر مدت زمان یادآور</string>
+    <string name="clock_and_date">زمان و تاریخ</string>
+    <string name="sort_by_creation_order">تاریخ ایجاد شده</string>
+    <string name="sort_by_alarm_time">زمان هشدار</string>
+    <string name="sort_by_day_and_alarm_time">روز و زمان هشدار</string>
+    <string name="analogue_clock">ساعت آنالوگ</string>
+    <string name="digital_clock">ساعت دیجیتال</string>
 </resources>
