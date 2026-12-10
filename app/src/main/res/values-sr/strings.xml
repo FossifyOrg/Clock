@@ -2,7 +2,7 @@
 <resources>
     <string name="no_days_selected">Ниједан дан није изабран</string>
     <string name="clock">Сат</string>
-    <string name="timer">Сат</string>
+    <string name="timer">Тајмер</string>
     <string name="stopwatch">Штоперица</string>
     <string name="lap">Круг</string>
     <string name="app_launcher_name">Сат</string>
