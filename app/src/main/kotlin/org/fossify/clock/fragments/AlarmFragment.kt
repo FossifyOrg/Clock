@@ -181,6 +181,7 @@ class AlarmFragment : Fragment(), ToggleAlarmInterface {
                     val alarm = alarms.firstOrNull { it.id == id }
                         ?: return@handleFullScreenNotificationsPermission
                     alarm.isEnabled = isEnabled
+                    alarm.skippedUntil = 0L
                     checkAlarmState(alarm)
                     if (!alarm.isEnabled && alarm.oneShot) {
                         requireContext().dbHelper.deleteAlarms(arrayListOf(alarm))
@@ -194,6 +195,10 @@ class AlarmFragment : Fragment(), ToggleAlarmInterface {
                 setupAlarms()
             }
         }
+    }
+
+    override fun alarmSkipped(id: Int) {
+        requireContext().alarmController.skipNextOccurrence(alarmId = id, showToasts = true)
     }
 
     private fun checkAlarmState(alarm: Alarm) {
@@ -213,5 +218,6 @@ class AlarmFragment : Fragment(), ToggleAlarmInterface {
     @Subscribe(threadMode = ThreadMode.MAIN)
     fun onMessageEvent(@Suppress("unused") event: AlarmEvent.Refresh) {
         setupAlarms()
+        (activity as? MainActivity)?.updateClockTabAlarm()
     }
 }

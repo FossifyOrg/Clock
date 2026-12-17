@@ -6,6 +6,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- Option to turn off a repeating alarm just for the next time
+
+### Fixed
+- Fixed issues with dismissing upcoming alarms from the notification
+
 ## [1.6.0] - 2026-01-30
 ### Added
 - Added support for custom fonts

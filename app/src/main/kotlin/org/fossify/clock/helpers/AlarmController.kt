@@ -11,7 +11,6 @@ import org.fossify.clock.extensions.updateWidgets
 import org.fossify.clock.models.Alarm
 import org.fossify.clock.models.AlarmEvent
 import org.fossify.clock.services.AlarmService
-import org.fossify.commons.extensions.removeBit
 import org.fossify.commons.extensions.showErrorToast
 import org.fossify.commons.helpers.ensureBackgroundThread
 import org.greenrobot.eventbus.EventBus
@@ -33,7 +32,6 @@ class AlarmController(
      */
     fun rescheduleEnabledAlarms() {
         db.getEnabledAlarms().forEach {
-            // TODO: Skipped upcoming alarms are being *rescheduled* here.
             if (!it.isToday() || it.timeInMinutes > getCurrentDayMinutes()) {
                 scheduleNextOccurrence(it, false)
             }
@@ -60,30 +58,20 @@ class AlarmController(
      * disables or deletes it.
      *
      * @param alarmId The ID of the upcoming alarm trigger to skip/cancel.
+     * @param showToasts If true, a remaining time toast will be shown for the following occurrence.
      */
-    fun skipNextOccurrence(alarmId: Int) {
+    fun skipNextOccurrence(alarmId: Int, showToasts: Boolean = false) {
         ensureBackgroundThread {
             val alarm = db.getAlarmWithId(alarmId) ?: return@ensureBackgroundThread
             context.cancelAlarmClock(alarm)
 
             // Schedule the *next* occurrence based on the original repeating schedule.
             if (alarm.isRecurring()) {
-                // TODO: This is a bit of a hack. Skipped alarms should be tracked properly.
-                val todayBitmask = getTodayBit()
-                if (alarm.days and todayBitmask != 0) {
-                    // If there are other days set, schedule based on those remaining days.
-                    val remainingDays = alarm.days.removeBit(todayBitmask)
-                    if (remainingDays > 0) {
-                        val alarmForScheduling = alarm.copy(days = remainingDays)
-                        scheduleNextAlarm(alarmForScheduling)
-                    } else {
-                        // Today was the ONLY weekday set. Skipping it means no weekdays are left.
-                        // TODO: But does this mean the alarm won't be scheduled for next week?
-                    }
-                } else {
-                    // Not scheduled for today anyway, just reschedule the alarm.
-                    scheduleNextAlarm(alarm)
+                getTimeOfNextAlarm(alarm)?.let {
+                    alarm.skippedUntil = it.timeInMillis
+                    db.updateAlarm(alarm)
                 }
+                scheduleNextAlarm(alarm, showToasts)
             } else {
                 disableOrDeleteOneTimeAlarm(alarm)
             }

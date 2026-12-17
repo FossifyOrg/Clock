@@ -180,6 +180,7 @@ class EditAlarmDialog(
                         alarm.label = binding.editAlarm.value
                         alarm.isEnabled = true
                         alarm.oneShot = false
+                        alarm.skippedUntil = 0L
 
                         var alarmId = alarm.id
                         activity.handleFullScreenNotificationsPermission { granted ->

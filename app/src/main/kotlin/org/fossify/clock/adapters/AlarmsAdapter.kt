@@ -12,13 +12,16 @@ import org.fossify.clock.activities.SimpleActivity
 import org.fossify.clock.databinding.ItemAlarmBinding
 import org.fossify.clock.extensions.config
 import org.fossify.clock.extensions.dbHelper
+import org.fossify.clock.extensions.getAlarmDayAndTime
 import org.fossify.clock.extensions.getFormattedTime
+import org.fossify.clock.helpers.getTimeOfNextAlarm
 import org.fossify.clock.helpers.updateNonRecurringAlarmDay
 import org.fossify.clock.interfaces.ToggleAlarmInterface
 import org.fossify.clock.models.Alarm
 import org.fossify.clock.models.AlarmEvent
 import org.fossify.commons.adapters.MyRecyclerViewAdapter
 import org.fossify.commons.dialogs.ConfirmationDialog
+import org.fossify.commons.dialogs.RadioGroupDialog
 import org.fossify.commons.extensions.applyColorFilter
 import org.fossify.commons.extensions.beVisibleIf
 import org.fossify.commons.extensions.getSelectedDaysString
@@ -28,8 +31,10 @@ import org.fossify.commons.helpers.SORT_BY_CUSTOM
 import org.fossify.commons.interfaces.ItemMoveCallback
 import org.fossify.commons.interfaces.ItemTouchHelperContract
 import org.fossify.commons.interfaces.StartReorderDragListener
+import org.fossify.commons.models.RadioItem
 import org.fossify.commons.views.MyRecyclerView
 import org.greenrobot.eventbus.EventBus
+import java.util.Calendar
 
 class AlarmsAdapter(
     activity: SimpleActivity,
@@ -158,7 +163,20 @@ class AlarmsAdapter(
             alarmLabel.setTextColor(textColor)
             alarmLabel.beVisibleIf(alarm.label.isNotEmpty())
 
-            alarmSwitch.isChecked = alarm.isEnabled
+            val isSkipped = alarm.isSkipped()
+            alarmSkipped.beVisibleIf(isSkipped)
+            if (isSkipped) {
+                val skippedOccurrence = Calendar.getInstance().apply {
+                    timeInMillis = alarm.skippedUntil
+                }
+                alarmSkipped.text = activity.getString(
+                    R.string.skipping_alarm,
+                    activity.getAlarmDayAndTime(skippedOccurrence)
+                )
+            }
+            alarmSkipped.setTextColor(textColor)
+
+            alarmSwitch.isChecked = alarm.isEnabled && !isSkipped
             alarmSwitch.setColors(textColor, properPrimaryColor, backgroundColor)
             alarmSwitch.setOnClickListener {
                 toggleAlarm(binding = this, alarm = alarm)
@@ -170,7 +188,7 @@ class AlarmsAdapter(
         when {
             alarm.isRecurring() -> {
                 if (activity.config.wasAlarmWarningShown) {
-                    toggleAlarmInterface.alarmToggled(alarm.id, binding.alarmSwitch.isChecked)
+                    toggleRecurringAlarm(binding, alarm)
                 } else {
                     ConfirmationDialog(
                         activity = activity,
@@ -179,7 +197,7 @@ class AlarmsAdapter(
                         negative = 0
                     ) {
                         activity.config.wasAlarmWarningShown = true
-                        toggleAlarmInterface.alarmToggled(alarm.id, binding.alarmSwitch.isChecked)
+                        toggleRecurringAlarm(binding, alarm)
                     }
                 }
             }
@@ -191,6 +209,41 @@ class AlarmsAdapter(
                     alarm = alarm, isEnabled = binding.alarmSwitch.isChecked
                 )
                 toggleAlarmInterface.alarmToggled(alarm.id, binding.alarmSwitch.isChecked)
+            }
+        }
+    }
+
+    private fun toggleRecurringAlarm(binding: ItemAlarmBinding, alarm: Alarm) {
+        val nextOccurrence = getTimeOfNextAlarm(alarm)
+        if (binding.alarmSwitch.isChecked || nextOccurrence == null) {
+            toggleAlarmInterface.alarmToggled(alarm.id, binding.alarmSwitch.isChecked)
+            return
+        }
+
+        val items = arrayListOf(
+            RadioItem(
+                id = TURN_OFF_NEXT_TIME,
+                title = activity.getString(
+                    R.string.turn_off_alarm_next_time,
+                    activity.getAlarmDayAndTime(nextOccurrence)
+                )
+            ),
+            RadioItem(
+                id = TURN_OFF_EVERY_TIME,
+                title = activity.getString(R.string.turn_off_alarm_every_time)
+            )
+        )
+
+        RadioGroupDialog(
+            activity = activity,
+            items = items,
+            titleId = R.string.turn_off_alarm,
+            cancelCallback = { binding.alarmSwitch.isChecked = true }
+        ) {
+            if (it == TURN_OFF_NEXT_TIME) {
+                toggleAlarmInterface.alarmSkipped(alarm.id)
+            } else {
+                toggleAlarmInterface.alarmToggled(alarm.id, false)
             }
         }
     }
@@ -227,5 +280,10 @@ class AlarmsAdapter(
         val alarmsCustomSortingIds = alarms.map { it.id }
 
         activity.config.alarmsCustomSorting = alarmsCustomSortingIds.joinToString { it.toString() }
+    }
+
+    companion object {
+        private const val TURN_OFF_NEXT_TIME = 0
+        private const val TURN_OFF_EVERY_TIME = 1
     }
 }

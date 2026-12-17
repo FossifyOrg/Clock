@@ -33,6 +33,10 @@
     <string name="add_timer">Add timer</string>
     <string name="upcoming_alarm">Upcoming alarm</string>
     <string name="not_scheduled">Not scheduled</string>
+    <string name="turn_off_alarm">Turn off alarm</string>
+    <string name="turn_off_alarm_next_time">Just the next time (%s)</string>
+    <string name="turn_off_alarm_every_time">Every time</string>
+    <string name="skipping_alarm">Skipping %s</string>
     <string name="missed_alarm">Missed alarm</string>
     <string name="replaced_by_another_alarm">Replaced by another alarm</string>
     <string name="alarm_timed_out">Alarm timed out</string>

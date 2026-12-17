@@ -16,12 +16,16 @@ data class Alarm(
     var soundUri: String,
     var label: String,
     var oneShot: Boolean = false,
+    @kotlinx.serialization.Transient
+    var skippedUntil: Long = 0L,
 ) {
     fun isRecurring() = days > 0
 
     fun isToday() = days == TODAY_BIT
 
     fun isTomorrow() = days == TOMORROW_BIT
+
+    fun isSkipped() = isEnabled && skippedUntil > System.currentTimeMillis()
 }
 
 @Keep

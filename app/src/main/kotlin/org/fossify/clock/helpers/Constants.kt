@@ -274,11 +274,15 @@ fun getAllTimeZones() = arrayListOf(
 )
 
 fun getTimeOfNextAlarm(alarm: Alarm): Calendar? {
-    return getTimeOfNextAlarm(alarm.timeInMinutes, alarm.days)
+    return getTimeOfNextAlarm(alarm.timeInMinutes, alarm.days, alarm.skippedUntil)
 }
 
-fun getTimeOfNextAlarm(alarmTimeInMinutes: Int, days: Int): Calendar? {
-    val nextAlarmTime = Calendar.getInstance().apply {
+fun getTimeOfNextAlarm(alarmTimeInMinutes: Int, days: Int, skippedUntil: Long = 0L): Calendar? {
+    val after = Calendar.getInstance().apply {
+        timeInMillis = maxOf(timeInMillis, skippedUntil)
+    }
+
+    val nextAlarmTime = (after.clone() as Calendar).apply {
         set(Calendar.HOUR_OF_DAY, alarmTimeInMinutes / 60)
         set(Calendar.MINUTE, alarmTimeInMinutes % 60)
         set(Calendar.SECOND, 0)
@@ -289,10 +293,9 @@ fun getTimeOfNextAlarm(alarmTimeInMinutes: Int, days: Int): Calendar? {
         TODAY_BIT -> nextAlarmTime // do nothing, alarm is today
         TOMORROW_BIT -> nextAlarmTime.apply { add(Calendar.DAY_OF_MONTH, 1) }
         else -> {
-            val now = Calendar.getInstance()
             repeat(8) {
                 val currentDay = getDayNumber(nextAlarmTime.get(Calendar.DAY_OF_WEEK))
-                if (days.isBitSet(currentDay) && now < nextAlarmTime) {
+                if (days.isBitSet(currentDay) && after < nextAlarmTime) {
                     return nextAlarmTime
                 } else {
                     nextAlarmTime.add(Calendar.DAY_OF_MONTH, 1)

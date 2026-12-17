@@ -396,19 +396,22 @@ fun Context.getClosestEnabledAlarmString(callback: (result: String) -> Unit) {
             return@getEnabledAlarms
         }
 
-        val dayOfWeekIndex = (closestAlarmTime.get(Calendar.DAY_OF_WEEK) + 5) % 7
-        val dayOfWeek =
-            resources.getStringArray(org.fossify.commons.R.array.week_days_short)[dayOfWeekIndex]
-        val pattern = if (config.use24HourFormat) {
-            FORMAT_24H
-        } else {
-            FORMAT_12H
-        }
-
-        val formattedTime =
-            SimpleDateFormat(pattern, Locale.getDefault()).format(closestAlarmTime.time)
-        callback("$dayOfWeek $formattedTime")
+        callback(getAlarmDayAndTime(closestAlarmTime))
     }
+}
+
+fun Context.getAlarmDayAndTime(calendar: Calendar): String {
+    val dayOfWeekIndex = (calendar.get(Calendar.DAY_OF_WEEK) + 5) % 7
+    val dayOfWeek =
+        resources.getStringArray(org.fossify.commons.R.array.week_days_short)[dayOfWeekIndex]
+    val pattern = if (config.use24HourFormat) {
+        FORMAT_24H
+    } else {
+        FORMAT_12H
+    }
+
+    val formattedTime = SimpleDateFormat(pattern, Locale.getDefault()).format(calendar.time)
+    return "$dayOfWeek $formattedTime"
 }
 
 fun Context.getEnabledAlarms(callback: (result: List<Alarm>?) -> Unit) {
