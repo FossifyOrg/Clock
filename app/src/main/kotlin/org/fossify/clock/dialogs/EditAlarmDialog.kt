@@ -209,7 +209,6 @@ class EditAlarmDialog(
         if (alarm.id == 0) {
             activity.config.alarmLastConfig?.let { lastConfig ->
                 alarm.label = lastConfig.label
-                alarm.days = lastConfig.days
                 alarm.soundTitle = lastConfig.soundTitle
                 alarm.soundUri = lastConfig.soundUri
                 alarm.timeInMinutes = lastConfig.timeInMinutes

@@ -22,7 +22,7 @@ import org.fossify.clock.extensions.updateWidgets
 import org.fossify.clock.helpers.DEFAULT_ALARM_MINUTES
 import org.fossify.clock.helpers.SORT_BY_ALARM_TIME
 import org.fossify.clock.helpers.SORT_BY_DATE_AND_TIME
-import org.fossify.clock.helpers.getTomorrowBit
+import org.fossify.clock.helpers.getTodayBit
 import org.fossify.clock.interfaces.ToggleAlarmInterface
 import org.fossify.clock.models.Alarm
 import org.fossify.clock.models.AlarmEvent
@@ -81,7 +81,7 @@ class AlarmFragment : Fragment(), ToggleAlarmInterface {
             alarmFab.setOnClickListener {
                 val newAlarm = root.context.createNewAlarm(DEFAULT_ALARM_MINUTES, 0)
                 newAlarm.isEnabled = true
-                newAlarm.days = getTomorrowBit()
+                newAlarm.days = getTodayBit()
                 openEditAlarm(newAlarm)
             }
         }
